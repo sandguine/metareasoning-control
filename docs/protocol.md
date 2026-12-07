@@ -40,9 +40,11 @@ Every model call returns one JSON object. The full schema is in `environment.py`
 
 In guarded arms, a proposal based on an old version is rejected. An initial proposal must respect fields already clarified by the user. A later change to a contract field requires clarification evidence matching its proposed value. The agent can change procedures or repair artifacts while keeping those fields fixed. A failed verification returns the failing checks, without revealing hidden intention. The agent chooses whether to repair, regenerate, clarify, or abstain.
 
-This policy is intentionally conservative: even an initial interpretation inferred by the model becomes protected after commitment. Correcting that interpretation requires asking the oracle. The design tests one concrete revision policy; it is not an implementation of Richardson's full formalism and does not claim that every revision should require user involvement.
+This policy is intentionally conservative: even an initial interpretation inferred by the model becomes protected after commitment. Correcting that interpretation requires asking the oracle. Richardson et al. (2026, §§1 and 3) provide the distinction between inconsistencies under consideration and parameters under control. This ledger is our application of that distinction; it does not implement their probabilistic formalism or establish that every revision should require user involvement. Full bibliographic details are in the [design references](design.md#references).
 
 Clarification is a structured oracle. It returns only the requested `mode`, `count`, or `tolerance`. The question must be nonempty, but its linguistic quality is not graded. Thus this version tests **whether and what to ask**, not whether a model can conduct a natural dialogue with a human.
+
+Sumers et al. (2022, §§2–4) motivate interpreting language as evidence about intended outcomes. Their listener performs inference over rewards and speaker horizons in a bandit setting. Our field-based oracle is an experimental simplification, not a reproduction of that model.
 
 ## Artifact checks
 
@@ -81,6 +83,8 @@ The live report averages within-case paired differences over repetitions, then a
 Two actors alternate calls with separate histories. A shared ledger exposes the current contract and version, the latest observation, and clarified fields. Messages are delivered to their named recipient. Both actors draw from one call and token allowance, and can read the latest shared state before acting.
 
 The common problem is deciding what to preserve when local proposals disagree. A stale proposal is rejected; an unsupported change in the shared interpretation requests clarification; a repair is checked against the current contract. This is the conceptual connection between local inconsistency resolution and coordination. It does not require a hierarchy of agents.
+
+Brown's account of clarification and answer revision during coordination supplies a practical motivation (Patel, 2026, opening chapter, 00:00:00–00:15:28). It is an interview account, not a controlled comparison of the coordination policies implemented here.
 
 The current scheduler is sequential. It tests shared state, messaging, and version discipline, not concurrent distributed execution, communication latency, or emergent collaboration. Report it separately from the one-agent primary comparison.
 
