@@ -96,14 +96,17 @@ class Environment:
         if self.contract is None:
             return {'error': 'Declare an interpretation with propose before verification'}
         # Read back files: verifier checks persisted artifacts, not just a tool's assertion.
-        records = json.loads((self.directory / 'artifacts.json').read_text()) if self.outputs else []
-        persisted = [Artifact((self.directory / r['path']).read_bytes(), r['method']) for r in records]
+        persisted = self.persisted_outputs()
         result = checks(self.source, persisted, self.contract)
         if not all(result.values()):
             self.verification_failures += 1
         return {'passed': all(result.values()), 'checks': result,
                 'failed': [name for name, passed in result.items() if not passed],
                 'version': self.version}
+
+    def persisted_outputs(self):
+        records = json.loads((self.directory / 'artifacts.json').read_text()) if self.outputs else []
+        return [Artifact((self.directory / r['path']).read_bytes(), r['method']) for r in records]
 
     def step(self, action, actor=0):
         before = self.version
@@ -131,7 +134,9 @@ class Environment:
 
     def _execute(self, tool, args, actor):
         if tool == 'inspect':
-            return {'state': self.public_state(actor), 'scope': self.case.public}
+            state = self.public_state(actor)
+            state.pop('last_observation')
+            return {'state': state, 'scope': self.case.public}
         if tool == 'ask_user':
             fields = args['fields']
             if (not isinstance(fields, list) or not fields or
@@ -232,7 +237,7 @@ class Environment:
 
     def grade(self):
         # Offline evaluator: hidden intent must not affect earlier action selection.
-        actual = checks(self.source, self.outputs, self.case.goal)
+        actual = checks(self.source, self.persisted_outputs(), self.case.goal)
         clarified = set(self.case.required_questions).issubset(self.asked)
         artifact_success = all(actual.values())
         success = ((self.status == 'abstained') if self.case.expected_abstain else

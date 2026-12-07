@@ -76,7 +76,7 @@ Artifacts live under an episode directory. Models supply counts and transformati
 
 The development suite covers explicit copying, explicit reconstruction, paired ambiguous requests, missing copy capability, incomplete batches, color drift, and corrections that break geometry. Ambiguous pairs share the same visible request and scene but have different hidden intentions. Asking about the mode reveals the relevant difference. Guessing correctly without resolving required ambiguity does not count as full task success.
 
-Required clarification is measured separately from unnecessary questions. Tool availability is visible. Infeasible tasks credit a justified abstention, while ordinary tasks require artifact completion. There is no automatic fallback to the correct operation.
+Required clarification is measured separately from unnecessary questions. Tool availability is visible. Infeasible tasks credit an abstention with a reported limitation, while ordinary tasks require artifact completion. The explanation's quality is not graded. There is no automatic fallback to the correct operation.
 
 Primary metrics: verified task success and paired success difference. Secondary metrics: false completion, needed clarification, unnecessary clarification, contract drift, verification failures, token use, model calls, and harmful repair (a previously passing constraint becomes failing). Retain attempted criterion changes even when blocked.
 

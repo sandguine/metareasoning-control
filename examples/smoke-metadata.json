@@ -1,0 +1,36 @@
+{
+  "config": {
+    "agents": 1,
+    "arms": [
+      "baseline",
+      "reflect",
+      "guard",
+      "combined"
+    ],
+    "max_calls": 12,
+    "max_tokens": 30000,
+    "per_call_tokens": 1000,
+    "seeds": [
+      0
+    ]
+  },
+  "expected_episodes": 48,
+  "implementation_sha256": "073a6c610d3f137980cba8331ce03872d9c9051d93e87e2dffcc83f293d42fb9",
+  "kind": "fixture",
+  "model": "scripted-smoke-fixture",
+  "model_settings": {
+    "arm_blind": true,
+    "usage": "estimated; not model inference"
+  },
+  "prompt_sha256": {
+    "baseline": "ac3fa2732fe0e3ee48d566985d6c688659dc9ffc8afaae8efface44937b117e2",
+    "combined": "34f28ca0d74c93fb390b045c5d6ca90a2ffceab07fb5fa0228690104dec4da03",
+    "guard": "ac3fa2732fe0e3ee48d566985d6c688659dc9ffc8afaae8efface44937b117e2",
+    "reflect": "34f28ca0d74c93fb390b045c5d6ca90a2ffceab07fb5fa0228690104dec4da03"
+  },
+  "python_version": "3.9.6",
+  "seeds_control": "episode ordering; no provider sampling seed is sent",
+  "started_at_utc": "2026-12-07T08:52:12.810963+00:00",
+  "suite_sha256": "2e40799687d028ef2b3feec1494abff386f3454e93fd985dffd80dc1b7d131be",
+  "version": "0.1.0"
+}
