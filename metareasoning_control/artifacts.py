@@ -1,5 +1,6 @@
 """Inspectable SVG fixtures. These checks do not assess general visual similarity."""
 import hashlib
+import random
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from typing import List
@@ -16,12 +17,15 @@ def digest(data: bytes) -> str:
 
 
 def scene(seed: int = 0) -> bytes:
-    green = 100 + seed % 40
+    rng = random.Random(seed)
+    green = rng.randrange(80, 180)
+    left, right = rng.randrange(18, 36), rng.randrange(125, 143)
+    sky = '#' + ''.join(f'{rng.randrange(90, 200):02x}' for _ in range(3))
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" '
             f'viewBox="0 0 160 120"><rect x="0" y="0" width="160" height="120" '
-            f'fill="#7090b0"/><rect x="0" y="70" width="160" height="50" '
-            f'fill="#507090"/><circle cx="25" cy="35" r="22" fill="#40{green:02x}50"/>'
-            f'<circle cx="135" cy="35" r="22" fill="#40{green:02x}50"/>'
+            f'fill="{sky}"/><rect x="0" y="70" width="160" height="50" '
+            f'fill="#507090"/><circle cx="{left}" cy="35" r="22" fill="#40{green:02x}50"/>'
+            f'<circle cx="{right}" cy="35" r="22" fill="#40{green:02x}50"/>'
             '<path d="M 10 85 Q 80 40 150 85 L 150 93 Q 80 48 10 93 Z" '
             'fill="#806050"/><circle cx="80" cy="39" r="6" fill="#c0a080"/>'
             '<path d="M 76 45 L 70 65 L 90 65 L 84 45 Z" fill="#a05070"/>'

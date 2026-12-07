@@ -1,10 +1,10 @@
 # Meta-reasoning and revision control
 
-A runnable experiment for this hypothesis: **explicit meta-reasoning and control over revisions improve agent reliability.** It compares four agent loops on copying, reconstruction, and ambiguous requests, holding the model, tools, and inference allowance fixed.
+A runnable experiment for this hypothesis: **explicit meta-reasoning and control over revisions improve agent reliability.** It compares five agent loops on copying, reconstruction, and ambiguous requests, holding the model, tools, and inference allowance fixed.
 
-**Status:** the environment, runner, model adapter, grader, reports, and tests are implemented. The design was committed first. Scripted validation is complete; model selection and live evaluation are pending. The smoke results are engineering checks, not evidence for the hypothesis.
+**Status: version 0.2.** The environment, runner, model adapter, grader, reports, and tests are implemented. The design was committed first. Scripted validation is complete; model selection and live evaluation are pending. The smoke results are engineering checks, not evidence for the hypothesis.
 
-Start with the [system design and architecture map](docs/design.md), [evaluation protocol](docs/protocol.md), or [validation record](docs/validation.md).
+Start with the [system design and architecture map](docs/design.md), [evaluation protocol](docs/protocol.md), [experiment guide](docs/running-experiments.md), or [validation record](docs/validation.md).
 
 ## The experiment
 
@@ -12,14 +12,17 @@ The motivating request is to recreate the same picture 100 times. If the emphasi
 
 This repository separates three things: the user's intended outcome, the agent's declared interpretation, and the artifact it actually produces. A verifier checks the artifact against the declared interpretation. An independent grader checks it against the intended outcome. A consistent execution of a mistaken interpretation still fails.
 
-| Arm | Reflection instruction | Enforced revision and completion rules |
-| --- | --- | --- |
-| `baseline` | Ordinary agent instructions | No |
-| `reflect` | Explicit meta-reasoning instruction | No |
-| `guard` | Ordinary agent instructions | Yes |
-| `combined` | Explicit meta-reasoning instruction | Yes |
+| Arm | Supplied contract ledger | Explicit reflection | Enforced revisions and completion |
+| --- | --- | --- | --- |
+| `ordinary` | No | No | No |
+| `baseline` | Yes | No | No |
+| `reflect` | Yes | Yes | No |
+| `guard` | Yes | No | Yes |
+| `combined` | Yes | Yes | Yes |
 
-There are 12 development cases. Faults include a missing copy, color drift, and a color repair that breaks geometry. Matched ambiguous requests have identical observable inputs and different intended outcomes. The optional two-agent mode uses separate conversation histories, a mailbox, versioned shared task state, and one shared budget.
+The ordinary loop can use `check(criteria)` without declaring a contract. All arms have the same tools. Combined versus ordinary tests the full package; comparisons within the four ledger arms isolate prompting and enforcement.
+
+There are 12 built-in development cases plus a generator with separate development, validation, and test template pools. Cases cover incomplete batches, color drift, regressions during repair, contradictory instructions, and ambiguous intent. Counterfactual pairs share observable inputs. Two-agent runs support delayed messages and proposals made against the same state snapshot, under one shared budget.
 
 ## Run without a model
 
@@ -33,16 +36,28 @@ python3 -m metareasoning_control plan
 python3 -m metareasoning_control smoke --out runs/smoke
 ```
 
-`plan` reports the configured episode and inference allowances without making calls. The default is 48 episodes, at most 576 model calls, and a configured aggregate allowance of 1,440,000 tokens. Each episode has a 30,000-token allowance and 12-call limit. Both actors share these limits in two-agent mode.
+`plan` reports allowances without making calls. Defaults: 60 episodes, at most 720 model calls, and a configured aggregate allowance of 1,800,000 tokens. Each episode gets 30,000 tokens, 12 model calls, and 3 answered user questions. Two actors share these limits.
 
 Use a fresh directory for every run:
 
 ```sh
 python3 -m metareasoning_control smoke --out runs/two-agents --agents 2
+python3 -m metareasoning_control smoke --out runs/competent --driver competent
 python3 -m metareasoning_control list
 ```
 
-The scripted driver intentionally starts with a poor reconstruction and then responds to rejection feedback. It ignores treatment labels and reflection prompts. Its guarded-arm advantage is built into this scenario: it tests whether enforcement and recovery work, not whether an LLM reasons better. See the labeled [example report](examples/smoke-report.md).
+The default recovery driver intentionally starts with a poor reconstruction and responds to rejection feedback. Its guarded-arm advantage is built into that scenario. The competent driver uses verification before claiming completion and can succeed in every arm. Both ignore treatment labels and reflection instructions. These are contrasting engineering checks, not estimates of LLM improvement. See the labeled [recovery report](examples/smoke-report.md) and [competent-driver report](examples/competent-report.md).
+
+## Freeze and audit candidate datasets
+
+```sh
+python3 -m metareasoning_control generate --split development --suite-seed 17 --out runs/development.json
+python3 -m metareasoning_control generate --split validation --suite-seed 17 --out runs/validation.json
+python3 -m metareasoning_control audit --manifest runs/development.json --against runs/validation.json
+python3 -m metareasoning_control plan --manifest runs/validation.json
+```
+
+Manifests are immutable and checked against a content digest when loaded. The audit checks IDs, normalized prompts, source hashes, templates, and scenario clusters. A generated `test` split is a candidate holdout from this generator; independent task authorship and semantic review remain necessary. The [experiment guide](docs/running-experiments.md) explains freezing, coordination, and human review.
 
 ## Run with a model later
 
@@ -64,7 +79,10 @@ Each output directory contains:
 - `report.md` and `summary.json`: outcomes, treatment comparisons for live runs, family breakdowns, clarification, revision, and resource metrics.
 - `metadata.json`: configuration, model settings, prompt, suite, and implementation hashes.
 - `episodes.jsonl` and `evaluator_manifest.json`: episode scores and the evaluator-only task definitions.
-- `episode-*/`: source, immutable artifact batches, latest artifact manifest, actions, model calls, usage, and final result.
+- `human_review.jsonl`: question and limitation text for reviewers, without treatment labels. Keep `review_key.jsonl` separate while reviewing.
+- `episode-*/`: source, immutable artifact batches, actions, model calls, dispatch dispositions, usage, and final result.
+
+Reports separate artifact correctness, overall success, unsupported abstention, useful and redundant clarification fields, tool time, model time, and verification checks. Rejected completion checks count as work. Live paired intervals group related task variants into scenario clusters.
 
 Runs are written to a `.partial` directory and renamed after reporting. Existing runs are never overwritten. A process crash leaves the partial directory available for inspection. Runtime/provider failures produce a finalized report marked incomplete or invalid as appropriate. Local run directories are Git-ignored.
 

@@ -18,7 +18,7 @@ class RunnerTests(unittest.TestCase):
     def test_fixture_suite_is_marked_as_harness_only(self):
         result = run_experiment(suite(), FixtureModel(), Config(), self.root / 'run')
         self.assertTrue(result['complete'])
-        self.assertEqual(result['episodes_recorded'], 48)
+        self.assertEqual(result['episodes_recorded'], 60)
         self.assertFalse(result['hypothesis_tested'])
         self.assertEqual(result['paired_vs_baseline'], {})
         self.assertEqual(result['arms']['combined']['success_rate'], 1)
@@ -100,6 +100,89 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(result['excluded_pairs'], 1)
         with self.assertRaises(ValueError):
             paired_effect(rows + rows[:1], 'combined')
+
+    def test_snapshot_proposals_share_a_version_and_conflict(self):
+        model = FixtureModel()
+        def propose(messages, allowance):
+            actor = json.loads(messages[-1]['content'])['actor']
+            return Response(json.dumps({'tool': 'propose', 'args': {'version': 0,
+                'changes': {'mode': 'exact', 'count': 100 if actor == 0 else 1, 'tolerance': 0}}}), 10, 50)
+        for arm in ('baseline', 'guard'):
+            directory = self.root / arm
+            with patch.object(model, 'complete', side_effect=propose):
+                row = run_episode(suite()[0], arm, 0, model,
+                    Config(max_calls=2, agents=2, scheduler='snapshot'), directory)
+            self.assertEqual(row['calls'], 2)
+            self.assertEqual(row['metrics']['stale_proposals'], 1)
+            self.assertEqual(row['metrics']['accepted_contract_drift'], 1 if arm == 'baseline' else 0)
+
+    def test_snapshot_charges_unexecuted_proposal_after_terminal_action(self):
+        model = FixtureModel()
+        with patch.object(model, 'complete', return_value=Response('{"tool":"finish","args":{}}', 10, 5)):
+            row = run_episode(suite()[0], 'ordinary', 0, model,
+                Config(agents=2, scheduler='snapshot'), self.root / 'episode')
+        self.assertEqual(row['calls'], 2)
+        self.assertEqual(row['tokens'], 30)
+        self.assertEqual(row['tool_calls'], 1)
+        dispatches = [json.loads(line) for line in (self.root / 'episode/dispatches.jsonl').read_text().splitlines()]
+        self.assertEqual(dispatches[-1]['disposition'], 'discarded_after_terminal')
+
+    def test_snapshot_provider_failure_discards_pending_actions(self):
+        model = FixtureModel()
+        copy = Response('{"tool":"copy","args":{"count":100}}', 10, 5)
+        with patch.object(model, 'complete', side_effect=[copy, ProviderError('transport error')]):
+            row = run_episode(suite()[0], 'ordinary', 0, model,
+                Config(agents=2, scheduler='snapshot'), self.root / 'episode')
+        self.assertEqual(row['calls'], 2)
+        self.assertEqual(row['tokens'], 15)
+        self.assertEqual(row['tool_calls'], 0)
+        self.assertFalse(row['usage_complete'])
+        dispatch = json.loads((self.root / 'episode/dispatches.jsonl').read_text().splitlines()[0])
+        self.assertEqual(dispatch['disposition'], 'discarded_infrastructure_error')
+
+    def test_snapshot_odd_call_budget_executes_only_paid_proposals(self):
+        model = FixtureModel()
+        with patch.object(model, 'complete', return_value=Response('{"tool":"inspect","args":{}}', 10, 5)):
+            row = run_episode(suite()[0], 'ordinary', 0, model,
+                Config(max_calls=3, agents=2, scheduler='snapshot'), self.root / 'episode')
+        self.assertEqual(row['calls'], 3)
+        self.assertEqual(row['tool_calls'], 3)
+        self.assertEqual(row['tokens'], 45)
+        self.assertEqual(row['metrics']['status'], 'call_budget_exhausted')
+
+    def test_human_review_queue_omits_treatment_labels(self):
+        run_experiment([suite()[3]], FixtureModel('competent'),
+                       Config(arms=('ordinary', 'combined')), self.root / 'run')
+        queue = [json.loads(line) for line in (self.root / 'run/human_review.jsonl').read_text().splitlines()]
+        keys = [json.loads(line) for line in (self.root / 'run/review_key.jsonl').read_text().splitlines()]
+        self.assertEqual(len(queue), 2)
+        self.assertEqual({r['review_id'] for r in queue}, {r['review_id'] for r in keys})
+        for item in queue:
+            self.assertNotIn('arm', item)
+            self.assertNotIn('case_id', item)
+            self.assertIsNotNone(item['abstention'])
+
+    def test_competent_fixture_succeeds_on_all_arms(self):
+        result = run_experiment([suite()[2], suite()[6], suite()[8]], FixtureModel('competent'),
+                                Config(), self.root / 'run')
+        self.assertTrue(all(r['success_rate'] == 1 for r in result['arms'].values()))
+        self.assertFalse(result['hypothesis_tested'])
+
+    def test_related_variants_share_statistical_cluster(self):
+        rows = []
+        for case, cluster in [('a', 'shared'), ('b', 'shared'), ('c', 'separate')]:
+            for arm in ('ordinary', 'combined'):
+                rows.append({'case_id': case, 'cluster_id': cluster, 'seed': 0,
+                             'arm': arm, 'infrastructure_error': None,
+                             'metrics': {'success': arm == 'combined'}})
+        result = paired_effect(rows, 'combined', 'ordinary', draws=100)
+        self.assertEqual(result['paired_cases'], 3)
+        self.assertEqual(result['bootstrap_clusters'], 2)
+
+    def test_ordinary_prompt_has_same_tools_but_no_mandatory_ledger(self):
+        self.assertIn('no contract declaration is required', prompt('ordinary'))
+        for tool in ('check', 'propose', 'verify', 'ask_user'):
+            self.assertIn('"' + tool + '"', prompt('ordinary'))
 
 
 class APITests(unittest.TestCase):

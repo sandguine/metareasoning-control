@@ -4,10 +4,11 @@ SCRIPTED HARNESS DEMONSTRATION ONLY. No LLM hypothesis test.
 
 | Arm | Episodes | Success | False completion | Mean tokens |
 | --- | ---: | ---: | ---: | ---: |
-| baseline | 12 | 0.000 | 1.000 | 3422.417 |
-| combined | 12 | 1.000 | 0.000 | 7446.417 |
-| guard | 12 | 1.000 | 0.000 | 6809.917 |
-| reflect | 12 | 0.000 | 1.000 | 3829.917 |
+| baseline | 12 | 0.000 | 1.000 | 4232.833 |
+| combined | 12 | 1.000 | 0.000 | 8852.250 |
+| guard | 12 | 1.000 | 0.000 | 8215.583 |
+| ordinary | 12 | 0.000 | 1.000 | 3900.583 |
+| reflect | 12 | 0.000 | 1.000 | 4640.417 |
 
 No effect estimate is computed for scripted fixtures.
 

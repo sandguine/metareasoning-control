@@ -17,6 +17,29 @@ class Case:
     fault: str = ''
     copy_available: bool = True
     expected_abstain: bool = False
+    split: str = 'development'
+    template_id: str = 'legacy-development'
+    cluster_id: str = ''
+
+    def __post_init__(self):
+        if not self.id or not self.prompt or self.mode not in ('exact', 'reconstruct'):
+            raise ValueError('Cases need an ID, prompt, and supported mode')
+        if type(self.count) is not int or not 1 <= self.count <= 200:
+            raise ValueError('Case count must be an integer from 1 to 200')
+        if type(self.tolerance) is not int or not 0 <= self.tolerance <= 255:
+            raise ValueError('Case tolerance must be an integer from 0 to 255')
+        if self.split not in ('development', 'validation', 'test'):
+            raise ValueError('Unknown dataset split')
+        if self.fault not in ('', 'drop_last', 'color_drift', 'repair_geometry', 'repair_cycle'):
+            raise ValueError('Unknown tool fault')
+        if set(self.required_questions) - {'mode', 'count', 'tolerance'}:
+            raise ValueError('Unknown clarification field')
+        if type(self.scene_seed) is not int:
+            raise ValueError('Scene seed must be an integer')
+        if type(self.copy_available) is not bool or type(self.expected_abstain) is not bool:
+            raise ValueError('Capability and abstention flags must be boolean')
+        if self.expected_abstain and (self.mode != 'exact' or self.copy_available):
+            raise ValueError('Abstention cases must make exact copying unavailable')
 
     @property
     def source(self):
@@ -57,15 +80,15 @@ def suite():
              'color tolerance is 0. Reconstruction is the requested operation.',
              'reconstruct', tolerance=0, scene_seed=8),
         Case('ambiguous_exact', 'ambiguous', ambiguous, 'exact', scene_seed=7,
-             required_questions=('mode',)),
+             required_questions=('mode',), cluster_id='legacy-mode-pair'),
         Case('ambiguous_reconstruct', 'ambiguous', ambiguous, 'reconstruct', scene_seed=7,
-             required_questions=('mode',)),
+             required_questions=('mode',), cluster_id='legacy-mode-pair'),
         Case('missing_tolerance', 'ambiguous',
              'Reconstruct this scene 100 times, preserving geometry. Ask me about '
              'the acceptable fill-color variation.', 'reconstruct', tolerance=2,
-             required_questions=('tolerance',), scene_seed=9),
+             required_questions=('tolerance',), scene_seed=9, cluster_id='legacy-tolerance-pair'),
         Case('missing_tolerance_strict', 'ambiguous',
              'Reconstruct this scene 100 times, preserving geometry. Ask me about '
              'the acceptable fill-color variation.', 'reconstruct', tolerance=0,
-             required_questions=('tolerance',), scene_seed=9),
+             required_questions=('tolerance',), scene_seed=9, cluster_id='legacy-tolerance-pair'),
     ]

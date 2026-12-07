@@ -1,0 +1,43 @@
+{
+  "config": {
+    "agents": 2,
+    "arms": [
+      "ordinary",
+      "baseline",
+      "reflect",
+      "guard",
+      "combined"
+    ],
+    "max_calls": 24,
+    "max_questions": 3,
+    "max_tokens": 90000,
+    "message_delay": 2,
+    "per_call_tokens": 1000,
+    "scheduler": "snapshot",
+    "seeds": [
+      0
+    ]
+  },
+  "expected_episodes": 120,
+  "implementation_sha256": "3960a690a38a1bcbc18e2428b61b9bb4f578ca2db38d7285cade9838a9a0f89a",
+  "kind": "fixture",
+  "model": "scripted-competent-fixture",
+  "model_settings": {
+    "arm_blind": true,
+    "strategy": "competent",
+    "usage": "estimated; not model inference"
+  },
+  "prompt_sha256": {
+    "baseline": "e5415c2328c49b54c300e8a64bcbd935ad76b3a934b71d9360c774cc698f047b",
+    "combined": "1c023513cca6b8385a8a7ddf1610f0193f453cb6dd8af851c2600ddcfa8dd556",
+    "guard": "e5415c2328c49b54c300e8a64bcbd935ad76b3a934b71d9360c774cc698f047b",
+    "ordinary": "3fb66df2ff09a1625cee2909f91d57a87dcbc9b639fa4fcc830a6d83f6431bb8",
+    "reflect": "1c023513cca6b8385a8a7ddf1610f0193f453cb6dd8af851c2600ddcfa8dd556"
+  },
+  "python_version": "3.9.6",
+  "seeds_control": "episode ordering; no provider sampling seed is sent",
+  "split": "validation",
+  "started_at_utc": "2026-12-07T09:49:33.497881+00:00",
+  "suite_sha256": "b929c7d1729a149c57d55675846618cabdc3e9382054a59e6242bca7e33033b9",
+  "version": "0.2.0"
+}

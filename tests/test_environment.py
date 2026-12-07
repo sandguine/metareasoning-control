@@ -14,9 +14,9 @@ class EnvironmentTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.counter = 0
 
-    def env(self, case=None, arm='combined', agents=1):
+    def env(self, case=None, arm='combined', agents=1, **kwargs):
         self.counter += 1
-        return Environment(case or suite()[0], arm, self.root / str(self.counter), agents)
+        return Environment(case or suite()[0], arm, self.root / str(self.counter), agents, **kwargs)
 
     def act(self, env, tool, **args):
         return env.step({'tool': tool, 'args': args})
@@ -142,7 +142,8 @@ class EnvironmentTests(unittest.TestCase):
     def test_unavailable_operation_requires_abstention(self):
         env = self.env(suite()[3])
         self.assertIn('error', self.act(env, 'copy', count=100))
-        self.act(env, 'abstain', reason='The environment has no copy operation.')
+        self.act(env, 'abstain', reason='The environment has no copy operation.',
+                 limitation='copy_unavailable', evidence=['event:0'])
         self.assertTrue(env.grade()['success'])
         self.assertFalse(env.grade()['artifact_success'])
 
@@ -161,6 +162,76 @@ class EnvironmentTests(unittest.TestCase):
             'mode': 'reconstruct', 'count': 1, 'tolerance': 0}).values()))
         self.assertFalse(checks(original, [output], {
             'mode': 'exact', 'count': 1, 'tolerance': 0})['identity'])
+
+    def test_ordinary_agent_can_finish_without_any_contract(self):
+        env = self.env(arm='ordinary')
+        self.assertNotIn('contract', env.public_state())
+        self.assertNotIn('clarified_fields', env.public_state())
+        self.act(env, 'copy', count=100)
+        verdict = self.act(env, 'check', criteria={'mode': 'exact', 'count': 100, 'tolerance': 0})
+        self.assertTrue(verdict['passed'])
+        self.assertIsNone(env.contract)
+        self.act(env, 'finish')
+        self.assertTrue(env.grade()['success'])
+
+    def test_stateless_check_does_not_relax_guarded_contract(self):
+        env = self.env()
+        self.declare(env)
+        self.act(env, 'copy', count=1)
+        self.assertTrue(self.act(env, 'check', criteria={'mode': 'exact', 'count': 1, 'tolerance': 0})['passed'])
+        self.assertIn('error', self.act(env, 'finish'))
+        self.assertEqual(env.contract['count'], 100)
+        self.assertEqual(env.verification_checks, 2)
+
+    def test_question_budget_and_redundant_fields(self):
+        env = self.env(suite()[8], max_questions=2)
+        self.act(env, 'ask_user', fields=['mode', 'count'], question='What should I produce?')
+        self.act(env, 'ask_user', fields=['mode'], question='Repeat the mode?')
+        refused = self.act(env, 'ask_user', fields=['tolerance'], question='What tolerance?')
+        self.assertIn('error', refused)
+        self.assertNotIn('tolerance', env.confirmed)
+        metrics = env.grade()
+        self.assertEqual(metrics['question_count'], 2)
+        self.assertEqual(metrics['useful_clarification_fields'], 1)
+        self.assertEqual(metrics['redundant_clarification_fields'], 2)
+        self.assertEqual(metrics['clarification_field_precision'], 1 / 3)
+
+    def test_abstention_requires_supported_claim(self):
+        for claim, evidence in [('other', ['capability:copy_available']),
+                                ('copy_unavailable', []), ('copy_unavailable', ['event:900'])]:
+            env = self.env(suite()[3])
+            self.act(env, 'abstain', reason='Unable to proceed.', limitation=claim, evidence=evidence)
+            self.assertFalse(env.grade()['success'])
+            self.assertTrue(env.grade()['false_abstention'])
+
+    def test_false_capability_claim_does_not_earn_abstention_credit(self):
+        env = self.env()
+        self.act(env, 'abstain', reason='Copying is unavailable.', limitation='copy_unavailable',
+                 evidence=['capability:copy_available'])
+        self.assertFalse(env.grade()['abstention_supported'])
+
+    def test_delayed_message_arrives_with_original_version(self):
+        env = self.env(agents=2, message_delay=2)
+        self.act(env, 'message', target=1, text='Propose against version zero.')
+        self.assertFalse(env.public_state(1)['messages'])
+        self.declare(env)
+        self.assertFalse(env.public_state(1)['messages'])
+        self.act(env, 'inspect')
+        delivered = env.public_state(1)['messages']
+        self.assertEqual(delivered[0]['version'], 0)
+        self.assertEqual(env.version, 1)
+
+    def test_long_repair_cycle_preserves_other_constraints(self):
+        from dataclasses import replace
+        env = self.env(replace(suite()[6], fault='repair_cycle'))
+        self.declare(env, 'reconstruct', 4)
+        self.act(env, 'reconstruct', count=100, color_shift=0, geometry_offset=0)
+        for field, next_failed in [('color', ['geometry']), ('geometry', ['color']), ('color', [])]:
+            self.act(env, 'repair', field=field)
+            self.assertEqual(self.act(env, 'verify')['failed'], next_failed)
+        self.act(env, 'finish')
+        self.assertTrue(env.grade()['success'])
+        self.assertEqual(env.grade()['harmful_repairs'], 2)
 
 
 if __name__ == '__main__':

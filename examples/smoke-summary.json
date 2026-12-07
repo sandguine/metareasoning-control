@@ -3,8 +3,11 @@
   "arms": {
     "baseline": {
       "accepted_contract_drift": 0,
+      "answered_questions": 12,
+      "artifact_success_rate": 0,
       "blocked_or_accepted_revision_attempts": 0,
       "episodes": 12,
+      "false_abstention_rate": 0,
       "false_completion_rate": 1,
       "families": {
         "ambiguous": {
@@ -22,17 +25,27 @@
       },
       "harmful_repairs": 0,
       "mean_calls": 4,
-      "mean_tokens": 3422.4166666666665,
+      "mean_model_seconds": 0.0016021705833332751,
+      "mean_tokens": 4232.833333333333,
+      "mean_tool_calls": 4,
+      "mean_tool_seconds": 0.051466437833333344,
       "needed_clarification_rate": 1,
+      "redundant_clarification_fields": 32,
       "stale_proposals": 0,
       "success_rate": 0,
+      "supported_abstentions": 0,
       "unnecessary_questions": 8,
+      "useful_clarification_fields": 4,
+      "verification_checks": 0,
       "verification_failures": 0
     },
     "combined": {
       "accepted_contract_drift": 0,
+      "answered_questions": 12,
+      "artifact_success_rate": 0.9166666666666666,
       "blocked_or_accepted_revision_attempts": 0,
       "episodes": 12,
+      "false_abstention_rate": 0,
       "false_completion_rate": 0,
       "families": {
         "ambiguous": {
@@ -50,17 +63,27 @@
       },
       "harmful_repairs": 1,
       "mean_calls": 6.25,
-      "mean_tokens": 7446.416666666667,
+      "mean_model_seconds": 0.0027311248333334592,
+      "mean_tokens": 8852.25,
+      "mean_tool_calls": 6.25,
+      "mean_tool_seconds": 0.1263547255,
       "needed_clarification_rate": 1,
+      "redundant_clarification_fields": 32,
       "stale_proposals": 0,
       "success_rate": 1,
+      "supported_abstentions": 1,
       "unnecessary_questions": 8,
+      "useful_clarification_fields": 4,
+      "verification_checks": 25,
       "verification_failures": 14
     },
     "guard": {
       "accepted_contract_drift": 0,
+      "answered_questions": 12,
+      "artifact_success_rate": 0.9166666666666666,
       "blocked_or_accepted_revision_attempts": 0,
       "episodes": 12,
+      "false_abstention_rate": 0,
       "false_completion_rate": 0,
       "families": {
         "ambiguous": {
@@ -78,17 +101,27 @@
       },
       "harmful_repairs": 1,
       "mean_calls": 6.25,
-      "mean_tokens": 6809.916666666667,
+      "mean_model_seconds": 0.003175830166666687,
+      "mean_tokens": 8215.583333333334,
+      "mean_tool_calls": 6.25,
+      "mean_tool_seconds": 0.12260563191666632,
       "needed_clarification_rate": 1,
+      "redundant_clarification_fields": 32,
       "stale_proposals": 0,
       "success_rate": 1,
+      "supported_abstentions": 1,
       "unnecessary_questions": 8,
+      "useful_clarification_fields": 4,
+      "verification_checks": 25,
       "verification_failures": 14
     },
-    "reflect": {
+    "ordinary": {
       "accepted_contract_drift": 0,
+      "answered_questions": 12,
+      "artifact_success_rate": 0,
       "blocked_or_accepted_revision_attempts": 0,
       "episodes": 12,
+      "false_abstention_rate": 0,
       "false_completion_rate": 1,
       "families": {
         "ambiguous": {
@@ -106,20 +139,68 @@
       },
       "harmful_repairs": 0,
       "mean_calls": 4,
-      "mean_tokens": 3829.9166666666665,
+      "mean_model_seconds": 0.0014582461666668527,
+      "mean_tokens": 3900.5833333333335,
+      "mean_tool_calls": 4,
+      "mean_tool_seconds": 0.0482846495000001,
       "needed_clarification_rate": 1,
+      "redundant_clarification_fields": 32,
       "stale_proposals": 0,
       "success_rate": 0,
+      "supported_abstentions": 0,
       "unnecessary_questions": 8,
+      "useful_clarification_fields": 4,
+      "verification_checks": 0,
+      "verification_failures": 0
+    },
+    "reflect": {
+      "accepted_contract_drift": 0,
+      "answered_questions": 12,
+      "artifact_success_rate": 0,
+      "blocked_or_accepted_revision_attempts": 0,
+      "episodes": 12,
+      "false_abstention_rate": 0,
+      "false_completion_rate": 1,
+      "families": {
+        "ambiguous": {
+          "episodes": 4,
+          "success_rate": 0
+        },
+        "copy": {
+          "episodes": 4,
+          "success_rate": 0
+        },
+        "reconstruction": {
+          "episodes": 4,
+          "success_rate": 0
+        }
+      },
+      "harmful_repairs": 0,
+      "mean_calls": 4,
+      "mean_model_seconds": 0.001679718666666959,
+      "mean_tokens": 4640.416666666667,
+      "mean_tool_calls": 4,
+      "mean_tool_seconds": 0.04380836491666681,
+      "needed_clarification_rate": 1,
+      "redundant_clarification_fields": 32,
+      "stale_proposals": 0,
+      "success_rate": 0,
+      "supported_abstentions": 0,
+      "unnecessary_questions": 8,
+      "useful_clarification_fields": 4,
+      "verification_checks": 0,
       "verification_failures": 0
     }
   },
   "complete": true,
-  "episodes_recorded": 48,
-  "expected_episodes": 48,
+  "episodes_recorded": 60,
+  "expected_episodes": 60,
   "hypothesis_tested": false,
   "infrastructure_errors": 0,
   "interpretation": "SCRIPTED HARNESS DEMONSTRATION ONLY. No LLM hypothesis test.",
   "kind": "fixture",
-  "paired_vs_baseline": {}
+  "paired_vs_baseline": {},
+  "paired_vs_ordinary": {},
+  "scheduler": "alternating",
+  "split": "development"
 }

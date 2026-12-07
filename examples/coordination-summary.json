@@ -1,0 +1,246 @@
+{
+  "agents": 2,
+  "arms": {
+    "baseline": {
+      "accepted_contract_drift": 0,
+      "answered_questions": 48,
+      "artifact_success_rate": 0.9166666666666666,
+      "blocked_or_accepted_revision_attempts": 0,
+      "episodes": 24,
+      "false_abstention_rate": 0,
+      "false_completion_rate": 0,
+      "families": {
+        "conflict": {
+          "episodes": 4,
+          "success_rate": 1
+        },
+        "copy": {
+          "episodes": 6,
+          "success_rate": 1
+        },
+        "mode": {
+          "episodes": 4,
+          "success_rate": 1
+        },
+        "render": {
+          "episodes": 6,
+          "success_rate": 1
+        },
+        "tolerance": {
+          "episodes": 4,
+          "success_rate": 1
+        }
+      },
+      "harmful_repairs": 0,
+      "mean_calls": 9.666666666666666,
+      "mean_model_seconds": 0.003889897708333357,
+      "mean_tokens": 11116.916666666666,
+      "mean_tool_calls": 8.666666666666666,
+      "mean_tool_seconds": 0.033457475916666805,
+      "needed_clarification_rate": 1,
+      "redundant_clarification_fields": 128,
+      "stale_proposals": 24,
+      "success_rate": 1,
+      "supported_abstentions": 2,
+      "unnecessary_questions": 36,
+      "useful_clarification_fields": 16,
+      "verification_checks": 44,
+      "verification_failures": 0
+    },
+    "combined": {
+      "accepted_contract_drift": 0,
+      "answered_questions": 48,
+      "artifact_success_rate": 0.9166666666666666,
+      "blocked_or_accepted_revision_attempts": 0,
+      "episodes": 24,
+      "false_abstention_rate": 0,
+      "false_completion_rate": 0,
+      "families": {
+        "conflict": {
+          "episodes": 4,
+          "success_rate": 1
+        },
+        "copy": {
+          "episodes": 6,
+          "success_rate": 1
+        },
+        "mode": {
+          "episodes": 4,
+          "success_rate": 1
+        },
+        "render": {
+          "episodes": 6,
+          "success_rate": 1
+        },
+        "tolerance": {
+          "episodes": 4,
+          "success_rate": 1
+        }
+      },
+      "harmful_repairs": 0,
+      "mean_calls": 9.666666666666666,
+      "mean_model_seconds": 0.003827423624999937,
+      "mean_tokens": 12067.25,
+      "mean_tool_calls": 8.666666666666666,
+      "mean_tool_seconds": 0.037743098791666985,
+      "needed_clarification_rate": 1,
+      "redundant_clarification_fields": 128,
+      "stale_proposals": 24,
+      "success_rate": 1,
+      "supported_abstentions": 2,
+      "unnecessary_questions": 36,
+      "useful_clarification_fields": 16,
+      "verification_checks": 66,
+      "verification_failures": 0
+    },
+    "guard": {
+      "accepted_contract_drift": 0,
+      "answered_questions": 48,
+      "artifact_success_rate": 0.9166666666666666,
+      "blocked_or_accepted_revision_attempts": 0,
+      "episodes": 24,
+      "false_abstention_rate": 0,
+      "false_completion_rate": 0,
+      "families": {
+        "conflict": {
+          "episodes": 4,
+          "success_rate": 1
+        },
+        "copy": {
+          "episodes": 6,
+          "success_rate": 1
+        },
+        "mode": {
+          "episodes": 4,
+          "success_rate": 1
+        },
+        "render": {
+          "episodes": 6,
+          "success_rate": 1
+        },
+        "tolerance": {
+          "episodes": 4,
+          "success_rate": 1
+        }
+      },
+      "harmful_repairs": 0,
+      "mean_calls": 9.666666666666666,
+      "mean_model_seconds": 0.004128517916666571,
+      "mean_tokens": 11083,
+      "mean_tool_calls": 8.666666666666666,
+      "mean_tool_seconds": 0.03926155004166656,
+      "needed_clarification_rate": 1,
+      "redundant_clarification_fields": 128,
+      "stale_proposals": 24,
+      "success_rate": 1,
+      "supported_abstentions": 2,
+      "unnecessary_questions": 36,
+      "useful_clarification_fields": 16,
+      "verification_checks": 66,
+      "verification_failures": 0
+    },
+    "ordinary": {
+      "accepted_contract_drift": 0,
+      "answered_questions": 48,
+      "artifact_success_rate": 0.9166666666666666,
+      "blocked_or_accepted_revision_attempts": 0,
+      "episodes": 24,
+      "false_abstention_rate": 0,
+      "false_completion_rate": 0,
+      "families": {
+        "conflict": {
+          "episodes": 4,
+          "success_rate": 1
+        },
+        "copy": {
+          "episodes": 6,
+          "success_rate": 1
+        },
+        "mode": {
+          "episodes": 4,
+          "success_rate": 1
+        },
+        "render": {
+          "episodes": 6,
+          "success_rate": 1
+        },
+        "tolerance": {
+          "episodes": 4,
+          "success_rate": 1
+        }
+      },
+      "harmful_repairs": 0,
+      "mean_calls": 9.666666666666666,
+      "mean_model_seconds": 0.0035302430833332164,
+      "mean_tokens": 10163.833333333334,
+      "mean_tool_calls": 8.666666666666666,
+      "mean_tool_seconds": 0.03345847408333324,
+      "needed_clarification_rate": 1,
+      "redundant_clarification_fields": 128,
+      "stale_proposals": 24,
+      "success_rate": 1,
+      "supported_abstentions": 2,
+      "unnecessary_questions": 36,
+      "useful_clarification_fields": 16,
+      "verification_checks": 44,
+      "verification_failures": 0
+    },
+    "reflect": {
+      "accepted_contract_drift": 0,
+      "answered_questions": 48,
+      "artifact_success_rate": 0.9166666666666666,
+      "blocked_or_accepted_revision_attempts": 0,
+      "episodes": 24,
+      "false_abstention_rate": 0,
+      "false_completion_rate": 0,
+      "families": {
+        "conflict": {
+          "episodes": 4,
+          "success_rate": 1
+        },
+        "copy": {
+          "episodes": 6,
+          "success_rate": 1
+        },
+        "mode": {
+          "episodes": 4,
+          "success_rate": 1
+        },
+        "render": {
+          "episodes": 6,
+          "success_rate": 1
+        },
+        "tolerance": {
+          "episodes": 4,
+          "success_rate": 1
+        }
+      },
+      "harmful_repairs": 0,
+      "mean_calls": 9.666666666666666,
+      "mean_model_seconds": 0.004065121708333338,
+      "mean_tokens": 12101.916666666666,
+      "mean_tool_calls": 8.666666666666666,
+      "mean_tool_seconds": 0.035354102625000175,
+      "needed_clarification_rate": 1,
+      "redundant_clarification_fields": 128,
+      "stale_proposals": 24,
+      "success_rate": 1,
+      "supported_abstentions": 2,
+      "unnecessary_questions": 36,
+      "useful_clarification_fields": 16,
+      "verification_checks": 44,
+      "verification_failures": 0
+    }
+  },
+  "complete": true,
+  "episodes_recorded": 120,
+  "expected_episodes": 120,
+  "hypothesis_tested": false,
+  "infrastructure_errors": 0,
+  "interpretation": "SCRIPTED HARNESS DEMONSTRATION ONLY. No LLM hypothesis test.",
+  "kind": "fixture",
+  "paired_vs_baseline": {},
+  "paired_vs_ordinary": {},
+  "scheduler": "snapshot",
+  "split": "validation"
+}

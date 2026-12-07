@@ -2,35 +2,42 @@
   "config": {
     "agents": 1,
     "arms": [
+      "ordinary",
       "baseline",
       "reflect",
       "guard",
       "combined"
     ],
     "max_calls": 12,
+    "max_questions": 3,
     "max_tokens": 30000,
+    "message_delay": 0,
     "per_call_tokens": 1000,
+    "scheduler": "alternating",
     "seeds": [
       0
     ]
   },
-  "expected_episodes": 48,
-  "implementation_sha256": "073a6c610d3f137980cba8331ce03872d9c9051d93e87e2dffcc83f293d42fb9",
+  "expected_episodes": 60,
+  "implementation_sha256": "3960a690a38a1bcbc18e2428b61b9bb4f578ca2db38d7285cade9838a9a0f89a",
   "kind": "fixture",
-  "model": "scripted-smoke-fixture",
+  "model": "scripted-recovery-fixture",
   "model_settings": {
     "arm_blind": true,
+    "strategy": "recovery",
     "usage": "estimated; not model inference"
   },
   "prompt_sha256": {
-    "baseline": "ac3fa2732fe0e3ee48d566985d6c688659dc9ffc8afaae8efface44937b117e2",
-    "combined": "34f28ca0d74c93fb390b045c5d6ca90a2ffceab07fb5fa0228690104dec4da03",
-    "guard": "ac3fa2732fe0e3ee48d566985d6c688659dc9ffc8afaae8efface44937b117e2",
-    "reflect": "34f28ca0d74c93fb390b045c5d6ca90a2ffceab07fb5fa0228690104dec4da03"
+    "baseline": "e5415c2328c49b54c300e8a64bcbd935ad76b3a934b71d9360c774cc698f047b",
+    "combined": "1c023513cca6b8385a8a7ddf1610f0193f453cb6dd8af851c2600ddcfa8dd556",
+    "guard": "e5415c2328c49b54c300e8a64bcbd935ad76b3a934b71d9360c774cc698f047b",
+    "ordinary": "3fb66df2ff09a1625cee2909f91d57a87dcbc9b639fa4fcc830a6d83f6431bb8",
+    "reflect": "1c023513cca6b8385a8a7ddf1610f0193f453cb6dd8af851c2600ddcfa8dd556"
   },
   "python_version": "3.9.6",
   "seeds_control": "episode ordering; no provider sampling seed is sent",
-  "started_at_utc": "2026-12-07T08:52:12.810963+00:00",
-  "suite_sha256": "2e40799687d028ef2b3feec1494abff386f3454e93fd985dffd80dc1b7d131be",
-  "version": "0.1.0"
+  "split": "development",
+  "started_at_utc": "2026-12-07T09:49:33.495957+00:00",
+  "suite_sha256": "01374600cc2624227a6f5f4552e18d54a62daafc4abacf4b702095c2305e199a",
+  "version": "0.2.0"
 }

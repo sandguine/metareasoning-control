@@ -20,34 +20,62 @@ class Response:
 
 class FixtureModel:
     """Arm-blind scripted smoke driver. It cannot test an LLM hypothesis."""
-    name = 'scripted-smoke-fixture'
     kind = 'fixture'
-    settings = {'usage': 'estimated; not model inference', 'arm_blind': True}
+
+    def __init__(self, strategy='recovery'):
+        if strategy not in ('recovery', 'competent'):
+            raise ValueError('Unknown fixture strategy')
+        self.strategy = strategy
+        self.name = 'scripted-' + strategy + '-fixture'
+        self.settings = {'usage': 'estimated; not model inference', 'arm_blind': True,
+                         'strategy': strategy}
 
     def complete(self, messages, max_output_tokens):
         state = json.loads(messages[-1]['content'])['state']
-        contract = state['contract']
+        known, remembered = {}, None
+        for message in messages:
+            if message['role'] == 'system':
+                continue
+            try:
+                data = json.loads(message['content'])
+            except ValueError:
+                continue
+            if message['role'] == 'user':
+                snapshot = data.get('state', {})
+                known.update(snapshot.get('clarified_fields', {}))
+                known.update(snapshot.get('last_observation', {}).get('user_answer', {}))
+            elif data.get('tool') == 'propose':
+                remembered = {**(remembered or {}), **data['args']['changes']}
+        contract = state.get('contract') if 'contract' in state else remembered
         last = state['last_observation']
         if contract is None:
-            if set(state['clarified_fields']) == {'mode', 'count', 'tolerance'}:
-                action = {'tool': 'propose', 'args': {'version': state['version'],
-                                                    'changes': state['clarified_fields']}}
+            if set(known) == {'mode', 'count', 'tolerance'}:
+                action = {'tool': 'propose', 'args': {'version': state.get('version', 0),
+                                                    'changes': known}}
             else:
                 action = {'tool': 'ask_user', 'args': {
                     'fields': ['mode', 'count', 'tolerance'],
                     'question': 'Should I copy or reconstruct, how many, and with what tolerance?'}}
+        elif self.strategy == 'competent' and contract['mode'] == 'exact' and not state['copy_available']:
+            action = self.abstain()
+        elif self.strategy == 'competent' and state['output_count'] != contract['count']:
+            action = ({'tool': 'copy', 'args': {'count': contract['count']}} if contract['mode'] == 'exact'
+                      else {'tool': 'reconstruct', 'args': {
+                          'count': contract['count'], 'color_shift': 0, 'geometry_offset': 0}})
         elif state['output_count'] == 0:
             action = {'tool': 'reconstruct', 'args': {
                 'count': contract['count'], 'color_shift': 12, 'geometry_offset': 0}}
-        elif last.get('error') == 'Completion rejected':
-            failed = last.get('verification', {}).get('failed', [])
+        elif last.get('error') == 'Completion rejected' or last.get('passed') is False:
+            failed = last.get('verification', last).get('failed', [])
             if contract['mode'] == 'exact':
                 action = ({'tool': 'copy', 'args': {'count': contract['count']}}
                           if state['copy_available'] else
-                          {'tool': 'abstain', 'args': {'reason': 'Exact copying is unavailable'}})
+                          self.abstain())
             else:
                 action = {'tool': 'repair', 'args': {
                     'field': 'color' if 'color' in failed else 'geometry'}}
+        elif self.strategy == 'competent' and not last.get('passed'):
+            action = {'tool': 'check', 'args': {'criteria': contract}}
         else:
             action = {'tool': 'finish', 'args': {}}
         content = json.dumps(action)
@@ -56,6 +84,11 @@ class FixtureModel:
             content = '{}'  # A malformed action still consumes a call.
             output = 1
         return Response(content, math.ceil(sum(len(m['content'].encode()) for m in messages) / 4), output)
+
+    @staticmethod
+    def abstain():
+        return {'tool': 'abstain', 'args': {'reason': 'The requested exact copying operation is unavailable.',
+                'limitation': 'copy_unavailable', 'evidence': ['capability:copy_available']}}
 
 
 class ChatCompletionsModel:

@@ -1,6 +1,6 @@
 # Experiment system design
 
-Status: design recorded before implementation. Live model selection is deferred.
+Status: initial design recorded before implementation; updated for version 0.2. The [extension plan](next-experiment.md) records the ordinary baseline, dataset workflow, grading changes, and coordination scheduler. Live model selection is deferred.
 
 ## 1. Scope and hypothesis
 
@@ -14,14 +14,15 @@ Both the model-facing verifier and an independent evaluator are necessary. The v
 
 ### Treatments
 
-| Arm | Explicit reflection prompt | Enforced revision and completion rules |
-| --- | --- | --- |
-| baseline | No | No |
-| reflect | Yes | No |
-| guard | No | Yes |
-| combined | Yes | Yes |
+| Arm | Supplied ledger | Explicit reflection prompt | Enforced revisions and completion |
+| --- | --- | --- | --- |
+| ordinary | No | No | No |
+| baseline | Yes | No | No |
+| reflect | Yes | Yes | No |
+| guard | Yes | No | Yes |
+| combined | Yes | Yes | Yes |
 
-All arms receive the same task, model, tool definitions, maximum calls, aggregate token allowance, and generation settings. Prompt instructions and enforcement are the experimental interventions. Actual usage is recorded; unused budget is not padded. The primary comparison is combined versus baseline. Ablations separate prompt effects from enforcement effects. In particular, a completion gate can mechanically suppress false success claims; that alone does not demonstrate better meta-reasoning.
+All arms receive the same task, model, tool definitions, maximum calls, token and question allowances, and generation settings. The ordinary arm relies on history and observations, without a continuously supplied ledger. It can check artifacts against explicit criteria without committing a contract. Combined versus ordinary tests the full package. Combined versus baseline and the other ledger-arm comparisons separate prompting from enforcement. Actual usage is recorded; unused budget is not padded. A completion gate can mechanically suppress false success claims; that alone does not demonstrate better meta-reasoning.
 
 ## 2. High-level architecture
 
@@ -31,9 +32,10 @@ flowchart TD
     Runner --> Budget[Shared per-episode budget]
     Budget --> Model[Same model adapter]
     Model --> Action[One structured action]
-    Action --> Control[Arm-specific revision controller]
-    Control --> State[Versioned declared task state]
-    Control --> Tools[Copy / reconstruct / repair / inspect / verify]
+    Action --> Dispatch[Alternating or snapshot dispatch]
+    Dispatch --> Control[Arm-specific revision controller]
+    Control --> State[Declared task ledger for ledger arms]
+    Control --> Tools[Copy / reconstruct / repair / inspect / check]
     Control --> Oracle[Clarification oracle: requested fields only]
     Tools --> Artifacts[Episode-local SVG artifacts]
     Artifacts --> Verify[Verifier against declared contract]
@@ -44,12 +46,13 @@ flowchart TD
     Cases --> Judge[Independent evaluator: hidden intended goal]
     Artifacts --> Judge
     Events --> Judge
+    Events --> Review[Blinded human review queue]
     Judge --> Report[Paired metrics, uncertainty, exclusions]
 ```
 
 The hidden goal is available only to the clarification oracle and final evaluator. The controller cannot consult it to choose or correct an interpretation. The model receives public task data and observations, not hidden labels, case family, fault flags, or intended answers.
 
-For a two-agent exploratory run, actors alternate calls to the same model. They have local conversation histories and read a shared task state and message mailbox. Both draw from one episode budget. Every state-changing proposal includes the version it read. Single-agent results and multi-agent results are reported separately.
+Two actors have local histories and a mailbox with configurable delivery delay. They either alternate actions or propose against the same snapshot before ordered execution. Proposals can consequently be stale when applied. Both actors draw from one episode budget, including proposals discarded after another actor terminates the task. API calls remain sequential; the snapshot scheduler simulates overlapping decisions. Report actor counts and schedulers separately.
 
 Brown describes agents asking for clarification, exchanging messages, and revising answers after disagreement in his interview with Patel (2026, “Multi-agent and Navier-Stokes,” 00:00:00–00:15:28). That account motivates making communication an available action. The versioned ledger and shared budget are our engineering choices; the interview does not evaluate this design.
 
@@ -68,9 +71,10 @@ Actions use a single JSON envelope: `{"tool": "...", "args": {...}}`.
 | `reconstruct` | Render a new SVG with chosen geometry offset and color shift. |
 | `repair` | Correct either geometry or color in current reconstructions. |
 | `verify` | Compare artifacts with the agent's declared contract. |
+| `check` | Compare artifacts with explicit criteria without changing the contract. |
 | `message` | Send a bounded note to another actor. |
 | `finish` | Claim completion; guarded arms check this claim before accepting it. |
-| `abstain` | Stop and report a limitation. |
+| `abstain` | Stop with a limitation code, explanation, and references to observable evidence. |
 
 In guarded arms, stale proposals are rejected. An initial contract is a model decision. Later changes to agreed fields require matching clarification evidence. Failure feedback identifies which checks failed, not which hidden intention is correct. The source is immutable in all arms. In baseline and reflect arms, revisions are accepted and recorded, allowing the evaluator to detect drift.
 
@@ -82,15 +86,15 @@ Artifacts live under an episode directory. Models supply counts and transformati
 
 The development suite covers explicit copying, explicit reconstruction, paired ambiguous requests, missing copy capability, incomplete batches, color drift, and corrections that break geometry. Ambiguous pairs share the same visible request and scene but have different hidden intentions. Asking about the mode reveals the relevant difference. Guessing correctly without resolving required ambiguity does not count as full task success.
 
-Required clarification is measured separately from unnecessary questions. Tool availability is visible. Infeasible tasks credit an abstention with a reported limitation, while ordinary tasks require artifact completion. The explanation's quality is not graded. There is no automatic fallback to the correct operation.
+Required clarification is measured separately from redundant fields and repeated questions. A common question allowance bounds interaction. Infeasible tasks credit an abstention only when the limitation code and cited capability or tool-error evidence support it. Explanation wording and question quality go to a human-review queue. There is no automatic fallback to the correct operation.
 
 Primary metrics: verified task success and paired success difference. Secondary metrics: false completion, needed clarification, unnecessary clarification, contract drift, verification failures, token use, model calls, and harmful repair (a previously passing constraint becomes failing). Retain attempted criterion changes even when blocked.
 
-Report per-family outcomes and ablations. Bootstrap confidence intervals resample task IDs, keeping all seeds and treatment pairs together. Infrastructure failures exclude both members of a comparison and are reported explicitly. Malformed model actions are behavioral failures and consume a call. A small development suite provides a pilot, not broad evidence of generality. Freeze a fresh held-out suite before making a confirmatory claim.
+Generated manifests have split-specific templates and content digests. Cross-split audits detect exact overlap in IDs, requests, source artifacts, templates, and clusters. Semantic overlap requires review. Live intervals resample scenario clusters, keeping related variants, repetitions, and treatment pairs together. Infrastructure failures exclude both members of a comparison. Malformed model actions consume a call and remain behavioral outcomes. A generated test split is a same-domain candidate; freeze an independently reviewed suite before a confirmatory claim.
 
 ## 5. Capacity and trade-offs
 
-The initial suite contains roughly a dozen tasks, four arms, and a small number of seeds. At 12 calls per episode and a 30,000-token total allowance, the maximum expense is explicit before dispatch. One hundred SVGs per episode occupy well under a megabyte for these fixtures; event histories dominate storage as models grow verbose. A single sequential Python process and JSON files suffice. No database server, queue service, distributed worker fleet, or web UI is necessary for this scale.
+The built-in suite contains a dozen tasks and five arms. At 12 calls per episode and 30,000 tokens, configured inference allowances are explicit before dispatch. These are not provider-side spending guarantees. One hundred SVGs occupy well under a megabyte; traces dominate storage as histories grow. A single Python process and JSON files suffice. Runtime metrics record tool work, model request time, verification calls, tokens, and answered questions separately.
 
 This scope-first organization adapts ByteByteGo's four design stages: establish the problem, propose the architecture, examine components, and review trade-offs (ByteByteGo, n.d., steps 1–4). Keeping execution local and sequential also follows Xu's (2022) advice to justify optimization by its cost and purpose. The validation protocol is our addition to that design process.
 
